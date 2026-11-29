@@ -48,6 +48,18 @@ export interface DeviceSysinfo {
   latitude_i?: number;
   longitude_i?: number;
   rssi?: number;
+  /** Outlets of a multi-outlet IOT strip such as the EP40 or HS300. */
+  children?: ChildOutletSysinfo[];
+}
+
+/** One entry of `sysinfo.children` on a multi-outlet IOT strip. */
+export interface ChildOutletSysinfo {
+  /** Usually the parent deviceId plus a two-digit index; some firmware sends only the index. */
+  id: string;
+  state: number;
+  alias?: string;
+  on_time?: number;
+  next_action?: unknown;
 }
 
 export interface PlugSysinfoLike extends DeviceSysinfo {

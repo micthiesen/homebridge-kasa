@@ -16,6 +16,7 @@ import { httpPost } from "./http.js";
 import { KlapBulb } from "./KlapBulb.js";
 import { KlapPlug } from "./KlapPlug.js";
 import { KlapTransport } from "./KlapTransport.js";
+import { registerChildOutlets } from "./multiOutlet.js";
 import { IotProtocol, isSmartDevice, SmartProtocol } from "./protocol.js";
 import { macMatches } from "../util/mac.js";
 import { TpapTransport } from "./TpapTransport.js";
@@ -33,9 +34,16 @@ import type {
 
 type KlapDevice = KlapPlug | KlapBulb;
 
-interface DeviceRecord {
+/** What a device record needs from its transport. */
+export interface DeviceTransport {
+  send(request: object): Promise<object>;
+  close(): void;
+}
+
+export interface DeviceRecord {
   device: KlapDevice;
-  transport: KlapTransport | AesTransport | TpapTransport;
+  /** The handshaken transport, or a SerializedTransport shared by a strip's outlets. */
+  transport: DeviceTransport;
   protocol: TransportType;
   online: boolean;
   failCount: number;
@@ -256,7 +264,8 @@ export class KlapDiscovery extends EventEmitter {
   private readonly macAddresses: string[];
   private readonly excludeMacAddresses: string[];
 
-  private readonly knownDevices: Map<string, DeviceRecord> = new Map();
+  /** Keyed by device ID (child ID for strip outlets). Shared with multiOutlet.ts. */
+  readonly knownDevices: Map<string, DeviceRecord> = new Map();
   private intervalTimer: ReturnType<typeof setInterval> | null = null;
   private running = false;
 
@@ -636,6 +645,14 @@ export class KlapDiscovery extends EventEmitter {
         `${host}: skipping ${sysinfo.alias} (${sysinfo.model}): ${filterReason}`,
       );
       transport.close();
+      return;
+    }
+
+    // Multi-outlet IOT strips (EP40, HS300) register one plug per outlet
+    if (
+      deviceClass === "plug" &&
+      registerChildOutlets(this, host, port, transport, protocol, sysinfo)
+    ) {
       return;
     }
 
