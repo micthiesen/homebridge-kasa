@@ -13,7 +13,7 @@ import type {
 import { APIEvent, Categories } from "homebridge";
 import { satisfies } from "semver";
 import type { Sysinfo } from "tplink-smarthome-api";
-import { Client } from "tplink-smarthome-api";
+import tplinkSmarthomeApi from "tplink-smarthome-api";
 import packageConfig from "../package.json" with { type: "json" };
 import { createCharacteristics } from "./characteristics/createCharacteristics.js";
 import type { TplinkSmarthomeConfig } from "./config.js";
@@ -27,6 +27,12 @@ import { PLATFORM_NAME, PLUGIN_NAME } from "./settings.js";
 import { lookup, lookupCharacteristicNameByUUID } from "./util/homekit.js";
 import type { TplinkDevice } from "./util/types.js";
 import { isObjectLike } from "./util/types.js";
+
+// tplink-smarthome-api is CommonJS and defines its exports through getters that
+// Node's named-export detection cannot see, so `import { Client }` fails at load
+// time with "Named export 'Client' not found". Take the default export instead.
+const { Client } = tplinkSmarthomeApi;
+type Client = InstanceType<typeof Client>;
 
 export type TplinkSmarthomeAccessoryContext = {
   deviceId?: string;

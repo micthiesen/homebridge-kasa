@@ -8,11 +8,14 @@
 
 import * as readline from "node:readline";
 import chalk from "chalk";
-import { Client } from "tplink-smarthome-api";
+import tplinkSmarthomeApi from "tplink-smarthome-api";
 import type { KlapBulb } from "../klap/KlapBulb.js";
 import { KlapDiscovery } from "../klap/KlapDiscovery.js";
 import type { KlapPlug } from "../klap/KlapPlug.js";
 import type { TplinkDevice } from "../util/types.js";
+
+// CommonJS package whose exports Node cannot detect as named ESM exports.
+const { Client } = tplinkSmarthomeApi;
 
 // ---------------------------------------------------------------------------
 // Device registry
